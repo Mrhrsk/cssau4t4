@@ -1,0 +1,1924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NIS CS Revision — Strands 4-6</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 0; background: #0f0f1a; }
+    #root { min-height: 100vh; }
+    .scrollbar-hide::-webkit-scrollbar { display: none; }
+    .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+const CONTENT = {
+  "4": {
+    title: "Information Systems",
+    icon: "🗄️",
+    subs: {
+      "4.1": {
+        title: "Databases",
+        sections: [
+          {
+            id: "relational-db",
+            title: "Relational Databases & Terminology",
+            lo: "11.4.1.1 / 11.4.1.2",
+            content: `A DATABASE is an organised collection of structured information.
+
+A RELATIONAL DATABASE organises data into structured tables related to each other through common fields.
+
+KEY TERMINOLOGY:
+
+TABLE — a collection of related data held in rows and columns.
+ENTITY — a real-world object or concept that can be distinctly identified (e.g. Student, Course, Teacher).
+FIELD (ATTRIBUTE) — one characteristic of an entity (e.g. name, date of birth, phone number). Each column stores a specific data type.
+RECORD (TUPLE) — all characteristics of one object — one complete row in a table.
+INDEX — a value of the key field that helps the database management system find and sort records quickly.
+PRIMARY KEY — a unique identifier for each record in a table. No two records can have the same primary key value. Cannot be NULL.
+
+A relational database stores data in multiple tables linked by keys, reducing redundancy and improving data integrity.
+
+FLAT FILE vs RELATIONAL:
+• Flat file = single table, everything in one place. Simple but causes data redundancy, inconsistency, and update anomalies.
+• Relational = multiple linked tables. More complex but eliminates redundancy, ensures consistency, and supports complex queries.`
+          },
+          {
+            id: "keys-types",
+            title: "Primary, Composite & Foreign Keys",
+            lo: "11.4.1.3",
+            content: `PRIMARY KEY:
+• Uniquely identifies each record in a table
+• Must be unique — no duplicates allowed
+• Cannot be NULL (empty)
+• Each table has exactly one primary key
+• Can be a single field or combination of fields
+• Examples: StudentID, OrderNumber, ISBN
+
+COMPOSITE KEY:
+• A primary key made up of TWO OR MORE fields together
+• Used when no single field can uniquely identify a record
+• Example: In an Enrolment table, (StudentID + CourseID) together form the composite key — neither alone is unique
+
+FOREIGN KEY:
+• A field in one table that references the primary key of another table
+• Creates a link (relationship) between the two tables
+• Ensures referential integrity — you can't add a foreign key value that doesn't exist in the referenced table
+• Example: StudentID in an Enrolment table is a foreign key referencing StudentID in the Students table
+
+REFERENTIAL INTEGRITY:
+If a value appears as a foreign key in one table, it MUST also exist as a primary key in the referenced table. This prevents orphan records.`
+          },
+          {
+            id: "data-types",
+            title: "Database Data Types",
+            lo: "11.4.1.4",
+            content: `When creating a database table, each field must have a defined data type.
+
+COMMON DATA TYPES (MySQL):
+
+INT / INTEGER — whole numbers (e.g. 42, -7, 1000)
+FLOAT / DOUBLE — decimal numbers (e.g. 3.14, -0.5)
+VARCHAR(n) — variable-length text string up to n characters (e.g. VARCHAR(50) for names)
+CHAR(n) — fixed-length text string of exactly n characters
+TEXT — long text (for descriptions, comments)
+DATE — date in YYYY-MM-DD format
+TIME — time in HH:MM:SS format
+DATETIME — combined date and time
+BOOLEAN — TRUE or FALSE (stored as 1 or 0)
+BLOB — Binary Large Object (for images, files)
+
+CHOOSING THE RIGHT TYPE MATTERS:
+• INT for IDs, ages, quantities — enables arithmetic
+• VARCHAR for names, addresses — variable length saves space
+• DATE for birthdates — enables date calculations
+• BOOLEAN for yes/no flags — simple true/false
+
+AUTO_INCREMENT — automatically generates sequential numbers for primary keys. Add to INT fields so the database assigns the next number automatically.`
+          },
+          {
+            id: "normalisation",
+            title: "Normalisation (1NF, 2NF, 3NF)",
+            lo: "11.4.1.5",
+            content: `NORMALISATION = the process of organising a database to reduce redundancy and improve data integrity.
+
+A table is NOT normalised if it has data redundancy, wastes memory, or causes anomalies during insert/update/delete operations.
+
+ZERO FORM (Unnormalised):
+Data may have repeating groups, non-atomic values, or duplicate records.
+
+FIRST NORMAL FORM (1NF):
+• All data must be ATOMIC — each cell contains a single value that cannot be broken down further
+• All attributes must have unique names
+• No duplicate records
+• Table has a primary key
+• BAD: "Maths, Physics" in one cell. GOOD: separate rows for each subject
+
+SECOND NORMAL FORM (2NF):
+• Must be in 1NF first
+• All non-key attributes must depend on the ENTIRE primary key (not just part of it)
+• Only relevant when you have a composite key
+• If an attribute depends on only one part of the composite key, move it to a separate table
+• Creates separate tables for sets of values that apply to multiple records, linked by foreign keys
+
+THIRD NORMAL FORM (3NF):
+• Must be in 2NF first
+• No TRANSITIVE DEPENDENCIES — every non-key attribute must depend ONLY on the primary key, not on another non-key attribute
+• If attribute A depends on attribute B, and B depends on the PK, then A has a transitive dependency — move A and B to a new table
+
+BENEFITS OF NORMALISATION:
+• No redundant data — smaller database, less storage cost
+• Less data to search — faster queries
+• No duplication — better data integrity, fewer mistakes
+• Easier maintenance — updates only need to happen in one place`
+          },
+          {
+            id: "er-diagrams",
+            title: "Entity-Relationship Diagrams",
+            lo: "11.4.1.6 / 11.4.1.7",
+            content: `An ER DIAGRAM (ERD) is a visual representation of the entities in a database and the relationships between them.
+
+COMPONENTS:
+• ENTITY — represented by a rectangle. A thing we store data about (Student, Course, Teacher)
+• ATTRIBUTE — represented by an oval connected to the entity. A property of the entity
+• RELATIONSHIP — represented by a diamond between entities. How entities relate to each other
+• PRIMARY KEY — usually underlined in the diagram
+
+RELATIONSHIP TYPES:
+• ONE-TO-ONE (1:1) — each record in Table A relates to exactly one record in Table B
+  Example: One student has one student card
+• ONE-TO-MANY (1:M) — one record in Table A relates to many records in Table B
+  Example: One teacher teaches many students
+• MANY-TO-MANY (M:M) — many records in Table A relate to many records in Table B
+  Example: Many students take many courses
+  M:M relationships are resolved by creating a JUNCTION TABLE (also called a linking table) with foreign keys from both tables
+
+DRAWING AN ERD:
+1. Identify entities (nouns in the problem description)
+2. Identify attributes of each entity
+3. Determine primary keys
+4. Identify relationships between entities
+5. Determine cardinality (1:1, 1:M, M:M)
+6. Add foreign keys where needed`
+          }
+        ]
+      },
+      "4.2": {
+        title: "SQL Query Language",
+        sections: [
+          {
+            id: "ddl-dml",
+            title: "DDL vs DML",
+            lo: "11.4.2.1 / 11.4.2.2",
+            content: `SQL (Structured Query Language) is the standard language for accessing and manipulating databases.
+
+Two main categories:
+
+DDL (Data Definition Language):
+• Used to CREATE and MODIFY the STRUCTURE of the database
+• Defines which attributes belong in which tables
+• Also used to create users and grant access rights
+• Commands: CREATE, ALTER, DROP
+
+DML (Data Manipulation Language):
+• Used to ACCESS and MODIFY the DATA inside the database
+• Performs operations on the actual records
+• Commands: SELECT, INSERT, UPDATE, DELETE
+
+DATA DICTIONARY:
+A data dictionary is a centralised repository of information about the database — it describes the structure, data types, constraints, and relationships. It's metadata (data about data).
+
+Contains: table names, field names, data types, field sizes, constraints (NOT NULL, UNIQUE), default values, primary/foreign keys.`
+          },
+          {
+            id: "sql-ddl",
+            title: "SQL DDL: CREATE, ALTER, DROP",
+            lo: "11.4.2.3",
+            content: `CREATE DATABASE:
+CREATE DATABASE projectDB;
+
+DROP DATABASE:
+DROP DATABASE projectDB;
+
+CREATE TABLE:
+CREATE TABLE users (
+    userID INT AUTO_INCREMENT,
+    surname VARCHAR(25),
+    firstname VARCHAR(25),
+    address VARCHAR(50),
+    iin VARCHAR(12),
+    PRIMARY KEY (userID)
+);
+
+Adding a FOREIGN KEY:
+CREATE TABLE points (
+    pointID INT AUTO_INCREMENT,
+    userID INT,
+    score INT,
+    PRIMARY KEY (pointID),
+    FOREIGN KEY (userID) REFERENCES users(userID)
+);
+
+ALTER TABLE — modify an existing table:
+ALTER TABLE users ADD email VARCHAR(50);       -- add column
+ALTER TABLE users DROP COLUMN email;            -- remove column
+ALTER TABLE users MODIFY surname VARCHAR(40);   -- change column type
+
+DROP TABLE — delete an entire table and all its data:
+DROP TABLE users;
+
+KEY CONSTRAINTS:
+• NOT NULL — field cannot be empty
+• UNIQUE — no duplicate values allowed
+• PRIMARY KEY — combines NOT NULL and UNIQUE
+• FOREIGN KEY — references primary key of another table
+• AUTO_INCREMENT — automatically generates sequential IDs`
+          },
+          {
+            id: "sql-dml",
+            title: "SQL DML: SELECT, INSERT, UPDATE, DELETE",
+            lo: "11.4.2.4 / 11.4.2.5",
+            content: `SELECT — retrieve data from a table:
+SELECT surname, firstname FROM users;
+SELECT * FROM users;                          -- all columns
+SELECT * FROM users WHERE userID = 5;         -- with condition
+SELECT * FROM users ORDER BY surname ASC;     -- sorted
+SELECT * FROM users WHERE age > 15 AND city = 'Uralsk';
+
+INSERT — add a new record:
+INSERT INTO users (surname, firstname, address, age)
+VALUES ('Aliyev', 'Ruslan', 'Konaev 7-15', 15);
+
+UPDATE — modify existing records:
+UPDATE users SET surname = 'Makeev', firstname = 'Maksim'
+WHERE userID = 67;
+(WARNING: without WHERE, ALL records get updated!)
+
+DELETE — remove records:
+DELETE FROM users WHERE iin = '950210350464';
+(WARNING: without WHERE, ALL records get deleted!)
+
+SELECT FROM MULTIPLE TABLES (JOIN):
+When you need data from two related tables, specify the table name for each field and add the equality of related fields:
+
+SELECT users.surname, users.firstname, points.score
+FROM users, points
+WHERE users.userID = points.userID;
+
+Or using JOIN syntax:
+SELECT users.surname, points.score
+FROM users
+INNER JOIN points ON users.userID = points.userID;
+
+AGGREGATE FUNCTIONS:
+COUNT(*) — number of records
+SUM(column) — total of numeric column
+AVG(column) — average value
+MAX(column) / MIN(column) — highest/lowest value
+GROUP BY — group results by a column
+HAVING — filter groups (like WHERE but for groups)`
+          }
+        ]
+      },
+      "4.3": {
+        title: "Artificial Intelligence",
+        sections: [
+          {
+            id: "ai-applications",
+            title: "AI Applications & Spheres",
+            lo: "12.4.3.1",
+            content: `ARTIFICIAL INTELLIGENCE (AI) = the simulation of human intelligence by computer systems. AI systems can learn, reason, and make decisions.
+
+SPHERES OF AI APPLICATION:
+
+INDUSTRY:
+• Robotic automation in manufacturing
+• Quality control using computer vision
+• Predictive maintenance of equipment
+• Supply chain optimisation
+
+EDUCATION:
+• Personalised learning platforms that adapt to student level
+• Automated grading and feedback
+• Intelligent tutoring systems
+• Language learning tools
+
+MEDICINE:
+• Disease diagnosis from medical images (X-rays, MRIs)
+• Drug discovery and development
+• Patient monitoring systems
+• Surgical robots assisting doctors
+
+GAMING INDUSTRY:
+• Non-player character (NPC) behaviour
+• Procedural content generation (levels, maps)
+• Difficulty adaptation based on player skill
+• Realistic physics and graphics
+
+SOCIETY:
+• Voice assistants (Siri, Alexa, Google Assistant)
+• Recommendation systems (Netflix, YouTube, Spotify)
+• Self-driving vehicles
+• Fraud detection in banking
+• Language translation
+
+KEY AI CONCEPTS:
+• Machine Learning — systems improve through experience/data without explicit programming
+• Neural Networks — inspired by human brain, layers of interconnected nodes
+• Natural Language Processing — understanding and generating human language
+• Computer Vision — interpreting images and video`
+          },
+          {
+            id: "vr-ar",
+            title: "Virtual & Augmented Reality",
+            lo: "12.4.3.2",
+            content: `VIRTUAL REALITY (VR):
+• Creates a completely IMMERSIVE digital environment
+• User is fully enclosed in a simulated world
+• Requires headset (HMD — Head-Mounted Display) like Oculus, HTC Vive
+• Input via controllers, hand tracking, body movement
+• User cannot see the real world while in VR
+• Applications: gaming, training simulations (pilots, surgeons), virtual tours, therapy
+
+AUGMENTED REALITY (AR):
+• OVERLAYS digital information onto the real world
+• User can still see the real environment
+• Uses phone/tablet camera or smart glasses (Microsoft HoloLens)
+• Digital elements interact with the real environment
+• Applications: Pokémon Go, IKEA furniture preview, surgery guidance, navigation overlays, maintenance instructions
+
+KEY DIFFERENCES:
+VR — fully replaces reality with a simulated environment
+AR — adds digital elements to the existing real environment
+
+MIXED REALITY (MR):
+• Combines VR and AR — digital objects interact with real-world objects
+• More advanced than AR — virtual items anchor to and respond to real surfaces
+• Example: Microsoft HoloLens 2
+
+ADVANTAGES: immersive learning, safe training environments, enhanced productivity, accessibility
+DISADVANTAGES: expensive hardware, motion sickness (VR), privacy concerns, limited battery life, health effects from prolonged use`
+          },
+          {
+            id: "expert-systems",
+            title: "Expert Systems",
+            lo: "12.5.1.2",
+            content: `An EXPERT SYSTEM is a computer program that emulates the decision-making ability of a human expert in a specific domain.
+
+COMPONENTS:
+• KNOWLEDGE BASE — stores facts and rules about the domain (IF-THEN rules)
+• INFERENCE ENGINE — applies logical rules to the knowledge base to derive conclusions
+• USER INTERFACE — allows the user to input data and receive advice/recommendations
+• EXPLANATION FACILITY — explains HOW and WHY the system reached its conclusion
+
+HOW IT WORKS:
+1. User inputs symptoms/data through the interface
+2. Inference engine searches the knowledge base
+3. Applies rules (forward chaining or backward chaining)
+4. Produces a recommendation or diagnosis
+5. Can explain reasoning to the user
+
+FORWARD CHAINING: starts from known facts, applies rules to derive new facts until reaching a conclusion.
+BACKWARD CHAINING: starts from a hypothesis, works backwards to find supporting facts.
+
+EXAMPLES:
+• Medical diagnosis systems (input symptoms → get possible conditions)
+• Financial advice systems
+• Technical troubleshooting (IT help desks)
+• Legal advice systems
+
+ADVANTAGES: consistent decisions, available 24/7, doesn't forget, can be updated, combines knowledge of many experts
+DISADVANTAGES: limited to its knowledge base, can't learn on its own (unlike ML), expensive to build, can't handle situations outside its domain`
+          }
+        ]
+      }
+    }
+  },
+  "5": {
+    title: "Programming",
+    icon: "💻",
+    subs: {
+      "5.1": {
+        title: "Programming Paradigms",
+        sections: [
+          {
+            id: "generations",
+            title: "Generations of Programming Languages",
+            lo: "11.5.1.1",
+            content: `Programming languages evolved through five generations, each more abstract and user-friendly than the last:
+
+1GL — MACHINE LANGUAGE:
+• Binary codes (0s and 1s) only
+• Directly executed by CPU, no translation needed
+• Hardware-specific — code for one CPU won't work on another
+• Extremely difficult to write and debug
+
+2GL — ASSEMBLY LANGUAGE:
+• Uses mnemonic codes (ADD, MOV, SUB) instead of binary
+• Requires an ASSEMBLER to convert to machine code
+• Still closely tied to specific hardware architecture
+• Faster to write than machine code, but still hardware-dependent
+
+3GL — HIGH-LEVEL LANGUAGES:
+• Human-readable code, abstracts hardware details
+• Needs COMPILER or INTERPRETER to translate
+• Portable across different hardware
+• Examples: C, C++, Java, Python, Pascal
+• Introduces structured/object-oriented programming
+
+4GL — VERY HIGH-LEVEL LANGUAGES:
+• Task-specific, even further from machine code
+• Often used for database interaction and report generation
+• Less code needed to accomplish tasks
+• Examples: SQL, MATLAB, R
+
+5GL — CONSTRAINT-BASED / LOGIC LANGUAGES:
+• Problem-solving using constraints and rules rather than step-by-step algorithms
+• System derives solutions from facts and rules
+• Used for AI and knowledge-based applications
+• Example: Prolog`
+          },
+          {
+            id: "low-high-level",
+            title: "Low-Level vs High-Level Languages",
+            lo: "11.5.1.2 / 11.5.1.5 / 11.5.1.6",
+            content: `LOW-LEVEL LANGUAGES (Machine code, Assembly):
+Closer to the native language of the computer (binary).
+
+ADVANTAGES:
+• Can use special hardware-specific instructions
+• Translated program requires less memory
+• Code executes faster
+• Total control over the code
+• Can work directly on memory locations
+• Suitable for writing drivers, embedded systems, OS kernels
+
+DISADVANTAGES:
+• Machine-dependent — not portable
+• Harder to write, read, and debug
+• Error detection is tedious
+• Takes longer to develop programs
+• Difficult to maintain large programs
+
+HIGH-LEVEL LANGUAGES (Python, Java, C++):
+Close to human language, abstracts machine details.
+
+ADVANTAGES:
+• Easier and faster to write, read, and modify
+• Uses English-like statements
+• Easier to debug during development
+• Portable code — runs on different machines with recompilation
+• Large standard libraries available
+• One line of high-level code = many lines of machine code
+
+DISADVANTAGES:
+• Programs run slower (translation overhead)
+• Less direct control over hardware
+• Translation software needed (compiler/interpreter)
+• May use more memory
+• Can't access specific hardware features as easily`
+          },
+          {
+            id: "compilers-interpreters",
+            title: "Compilers vs Interpreters",
+            lo: "11.5.1.7 / 11.5.1.8",
+            content: `Both are TRANSLATORS that convert high-level code into machine code. They work differently:
+
+COMPILER:
+• Translates the ENTIRE program at once before execution
+• Generates a standalone executable (object code)
+• Once compiled, runs without the compiler
+• Errors reported AFTER full compilation
+• FASTER execution (already translated)
+• Uses MORE MEMORY (whole program loaded at once)
+• No need to recompile unless source code changes
+• Examples: C, C++, Java (to bytecode)
+
+INTERPRETER:
+• Translates code LINE BY LINE during execution
+• No separate executable file created
+• Source code required every time the program runs
+• Errors reported immediately when encountered — easier debugging
+• SLOWER execution (translates each time)
+• Uses LESS MEMORY (one line at a time)
+• Must retranslate every time the program runs
+• Examples: Python, JavaScript, Ruby
+
+ASSEMBLER (third type):
+• Translates assembly language into machine code
+• One-to-one translation (each mnemonic → one machine instruction)
+
+KEY EXAM COMPARISON:
+           Compiler              Interpreter
+Input:     Entire program        Single line
+Output:    Object code file      No output file
+Speed:     Faster execution      Slower execution
+Memory:    More needed           Less needed
+Debugging: Harder (all errors)   Easier (stops at error)
+Reuse:     Run without source    Needs source each time`
+          },
+          {
+            id: "declarative-imperative",
+            title: "Declarative vs Imperative Languages",
+            lo: "12.5.1.1",
+            content: `IMPERATIVE PROGRAMMING:
+• Programmer specifies HOW to solve the problem step by step
+• Gives the computer a sequence of commands to execute
+• Focus on the process and control flow
+• Uses variables, loops, conditionals, assignments
+• Examples: Python, C, Java, Pascal
+
+Characteristics:
+• Program = sequence of instructions changing program state
+• Programmer controls execution order
+• Uses: assignments, if-else, for/while loops, functions
+• Procedural and OOP are subcategories of imperative
+
+DECLARATIVE PROGRAMMING:
+• Programmer specifies WHAT the result should be, not how to achieve it
+• Describes the desired outcome, not the steps
+• The system figures out how to produce the result
+• Examples: SQL, Prolog, HTML/CSS, Haskell
+
+Characteristics:
+• Program = set of declarations/rules/constraints
+• System determines the execution strategy
+• Less control over how things happen internally
+• Often used for databases, AI, configuration
+
+COMPARISON:
+Imperative: "Take eggs, crack them, heat pan, pour eggs, stir for 3 minutes" (step by step)
+Declarative: "I want scrambled eggs" (describe the result)
+
+SQL is declarative: SELECT name FROM students WHERE grade > 80
+You say WHAT you want, the database engine decides HOW to get it.
+
+Python is imperative:
+for student in students:
+    if student.grade > 80:
+        print(student.name)
+You specify each step explicitly.`
+          },
+          {
+            id: "compilation-stages",
+            title: "Stages of Compilation",
+            lo: "12.5.1.3 / 12.5.1.4 / 12.5.1.5 / 12.5.1.6",
+            content: `A compiler translates source code through several stages:
+
+1. LEXICAL ANALYSIS (Scanning):
+• Reads source code character by character
+• Groups characters into TOKENS (keywords, identifiers, operators, literals)
+• Removes whitespace and comments
+• Produces a token stream
+• Uses a SYMBOL TABLE to store identifier information
+• Example: "int x = 5 + 3;" → tokens: [INT] [x] [=] [5] [+] [3] [;]
+
+2. SYNTAX ANALYSIS (Parsing):
+• Checks that tokens are arranged in valid order according to grammar rules
+• Builds a PARSE TREE (Abstract Syntax Tree — AST)
+• Detects syntax errors (missing semicolons, unmatched brackets)
+• Verifies structure matches the language's grammar rules
+• Example: detects that "x = = 5" is invalid syntax
+
+3. CODE GENERATION:
+• Converts the parse tree into machine code or intermediate code
+• Assigns memory locations to variables
+• Translates operations into machine instructions
+• Produces executable object code
+
+4. CODE OPTIMISATION:
+• Improves the generated code for better performance
+• Reduces execution time and memory usage
+• Removes redundant instructions
+• Simplifies calculations that can be done at compile time
+• Example: replacing "x = 2 * 4" with "x = 8"
+• Can happen before or after code generation
+
+FULL PIPELINE:
+Source code → Lexical Analysis → Syntax Analysis → (Semantic Analysis) → Code Generation → Code Optimisation → Machine Code`
+          },
+          {
+            id: "trace-tables",
+            title: "Trace Tables",
+            lo: "11.5.1.4",
+            content: `A TRACE TABLE is used to track the values of variables as a program executes, step by step.
+
+PURPOSE:
+• Test whether an algorithm produces the correct output
+• Find logical errors by examining variable values at each step
+• Verify loops terminate correctly
+• Understand how an algorithm works
+
+HOW TO USE:
+1. Create columns for each variable and the output
+2. Add a row for each step of execution
+3. Fill in variable values as they change
+4. Only update a cell when that variable changes
+
+EXAMPLE — trace this pseudocode:
+x = 3
+y = 5
+WHILE x < y:
+    x = x + 1
+    y = y - 1
+OUTPUT x, y
+
+Step | x | y | Output
+  1  | 3 | 5 |
+  2  | 4 | 4 |
+  3  | - | - | 4, 4
+
+The loop runs once: x becomes 4, y becomes 4. Now x < y is FALSE (4 < 4 is false), so loop stops. Output: 4, 4.
+
+Trace tables are especially useful for:
+• Finding off-by-one errors in loops
+• Verifying sorting/searching algorithms
+• Understanding recursive function calls
+• Debugging without running the code`
+          }
+        ]
+      },
+      "5.2": {
+        title: "Algorithms & Data Structures",
+        sections: [
+          {
+            id: "arrays",
+            title: "Arrays (1D and 2D)",
+            lo: "11.5.2.1 / 11.5.2.2 / 11.5.2.3",
+            content: `An ARRAY is a data structure that stores a collection of elements of the same data type in contiguous memory, accessed by index.
+
+1D ARRAY (one-dimensional):
+A simple list of elements.
+• Index starts at 0 (in most languages) — this is the LOWER BOUND
+• Last valid index = length - 1 — this is the UPPER BOUND
+• Elements accessed by index: arr[0], arr[1], arr[2]...
+
+Python example:
+marks = [85, 92, 78, 95, 88]
+print(marks[0])    # 85
+print(marks[4])    # 88
+print(len(marks))  # 5
+
+2D ARRAY (two-dimensional):
+A table/grid — an array of arrays. Think of it as rows and columns.
+• Accessed by two indices: arr[row][column]
+• Used for grids, matrices, game boards, timetables
+
+Python example:
+grid = [[1, 2, 3],
+        [4, 5, 6],
+        [7, 8, 9]]
+print(grid[0][2])  # 3 (row 0, column 2)
+print(grid[2][1])  # 8 (row 2, column 1)
+
+WHEN TO USE:
+• 1D array — simple list of items (student names, scores, temperatures)
+• 2D array — tabular data (seating chart, game board, spreadsheet data)
+
+KEY TERMS:
+• UPPER BOUND — highest valid index
+• LOWER BOUND — lowest valid index (usually 0)
+• LENGTH/SIZE — number of elements
+• TRAVERSAL — visiting every element (using a loop)`
+          },
+          {
+            id: "sorting",
+            title: "Sorting Algorithms: Bubble & Insertion Sort",
+            lo: "11.5.2.4",
+            content: `BUBBLE SORT:
+Repeatedly steps through the list, compares adjacent elements, and swaps them if they're in the wrong order. Largest values "bubble" to the end.
+
+ALGORITHM:
+FOR i = 0 TO n-2:
+    FOR j = 0 TO n-2-i:
+        IF arr[j] > arr[j+1]:
+            SWAP arr[j] and arr[j+1]
+
+Example: [5, 3, 8, 1]
+Pass 1: [3,5,1,8] → 8 is in place
+Pass 2: [3,1,5,8] → 5 is in place
+Pass 3: [1,3,5,8] → done
+
+Time complexity: O(n²) — slow for large lists
+Space: O(1) — sorts in place
+Best case: O(n) if already sorted (with optimisation flag)
+Stable: Yes (equal elements keep their relative order)
+
+INSERTION SORT:
+Builds the sorted array one element at a time, inserting each new element into its correct position among the already-sorted elements.
+
+ALGORITHM:
+FOR i = 1 TO n-1:
+    key = arr[i]
+    j = i - 1
+    WHILE j >= 0 AND arr[j] > key:
+        arr[j+1] = arr[j]
+        j = j - 1
+    arr[j+1] = key
+
+Example: [5, 3, 8, 1]
+Step 1: key=3, insert before 5 → [3,5,8,1]
+Step 2: key=8, already correct → [3,5,8,1]
+Step 3: key=1, insert at start → [1,3,5,8]
+
+Time complexity: O(n²) worst case
+Best case: O(n) if already sorted
+Space: O(1) — sorts in place
+Stable: Yes
+Better than bubble sort for nearly-sorted data.`
+          },
+          {
+            id: "searching",
+            title: "Linear Search & Binary Search",
+            lo: "11.5.2.5",
+            content: `LINEAR SEARCH:
+Checks each element one by one from start to end until the target is found or the list ends.
+
+ALGORITHM:
+FOR i = 0 TO n-1:
+    IF arr[i] == target:
+        RETURN i
+RETURN -1  (not found)
+
+• Works on unsorted AND sorted data
+• Time complexity: O(n) — must check every element in worst case
+• Simple to implement
+• Good for small or unsorted lists
+
+BINARY SEARCH:
+Repeatedly divides a SORTED list in half, checking the middle element.
+
+ALGORITHM:
+low = 0, high = n-1
+WHILE low <= high:
+    mid = (low + high) // 2
+    IF arr[mid] == target:
+        RETURN mid
+    ELSE IF arr[mid] < target:
+        low = mid + 1
+    ELSE:
+        high = mid - 1
+RETURN -1  (not found)
+
+Example: Find 7 in [1, 3, 5, 7, 9, 11, 13]
+Step 1: mid = 3, arr[3] = 7 → FOUND!
+
+• REQUIRES sorted data
+• Time complexity: O(log n) — much faster than linear for large lists
+• Each step eliminates half the remaining elements
+• With 1 million items: linear search = up to 1,000,000 checks; binary search = at most 20 checks
+
+COMPARISON:
+Linear: unsorted OK, O(n), simple
+Binary: sorted only, O(log n), faster for large data`
+          },
+          {
+            id: "algorithm-efficiency",
+            title: "Algorithm Efficiency: Time & Space",
+            lo: "11.5.2.6 / 11.5.2.7",
+            content: `ALGORITHM EFFICIENCY measures how well an algorithm uses resources (time and memory) as input size grows.
+
+TIME EFFICIENCY (Time Complexity):
+How many operations an algorithm performs relative to input size n.
+
+BIG O NOTATION — describes worst-case growth:
+• O(1) — Constant — same time regardless of input (accessing array by index)
+• O(log n) — Logarithmic — halves the problem each step (binary search)
+• O(n) — Linear — time grows proportionally with input (linear search)
+• O(n log n) — Linearithmic — efficient sorting (merge sort)
+• O(n²) — Quadratic — nested loops (bubble sort, insertion sort)
+• O(2ⁿ) — Exponential — doubles with each addition (brute-force passwords)
+
+From fastest to slowest: O(1) < O(log n) < O(n) < O(n log n) < O(n²) < O(2ⁿ)
+
+SPACE EFFICIENCY (Space Complexity):
+How much extra memory an algorithm uses.
+• O(1) — constant extra space (in-place sorting)
+• O(n) — extra space proportional to input (creating a copy of the array)
+• O(n²) — quadratic space (2D matrix)
+
+COMPARING ALGORITHMS:
+When choosing between algorithms, consider:
+• How large is the data set?
+• Is the data already sorted?
+• How much memory is available?
+• Is time or memory more critical?
+
+Example: Bubble sort is O(n²) but uses O(1) space. Merge sort is O(n log n) but uses O(n) space. For large data, merge sort is faster but uses more memory.`
+          },
+          {
+            id: "stack-queue",
+            title: "Stacks & Queues",
+            lo: "12.5.2.1",
+            content: `STACK — Last In, First Out (LIFO):
+Think of a stack of plates — you add to the top and remove from the top.
+
+OPERATIONS:
+• PUSH — add an element to the top
+• POP — remove the element from the top
+• PEEK/TOP — view the top element without removing it
+• isEmpty — check if the stack is empty
+
+USE CASES:
+• Undo/Redo functionality
+• Browser back button (history)
+• Function call stack in programming
+• Expression evaluation
+• Backtracking algorithms (maze solving)
+
+QUEUE — First In, First Out (FIFO):
+Think of a queue at a shop — first person in line is served first.
+
+OPERATIONS:
+• ENQUEUE — add an element to the rear (back)
+• DEQUEUE — remove the element from the front
+• FRONT/PEEK — view the front element without removing it
+• isEmpty — check if the queue is empty
+
+USE CASES:
+• Print queue (documents printed in order received)
+• CPU task scheduling
+• Breadth-first search in graphs
+• Customer service systems
+• Buffering (streaming data)
+
+KEY DIFFERENCE:
+Stack = LIFO (last in, first out) — like a Pringles can
+Queue = FIFO (first in, first out) — like a checkout line`
+          },
+          {
+            id: "binary-tree",
+            title: "Binary Trees",
+            lo: "12.5.2.2",
+            content: `A BINARY TREE is a hierarchical data structure where each node has at most TWO children (left and right).
+
+TERMINOLOGY:
+• ROOT — the topmost node (no parent)
+• PARENT — a node that has children
+• CHILD — a node connected below a parent
+• LEAF — a node with no children (bottom of the tree)
+• EDGE — connection between two nodes
+• DEPTH — number of edges from root to a node
+• HEIGHT — number of edges on the longest path from root to a leaf
+
+BINARY SEARCH TREE (BST):
+A special binary tree where:
+• Left child < parent
+• Right child > parent
+This rule applies recursively to all subtrees.
+
+BUILDING A BST from values [5, 3, 7, 1, 4, 6, 8]:
+        5
+       / \\
+      3   7
+     / \\ / \\
+    1  4 6  8
+
+TREE TRAVERSALS (visiting every node):
+• IN-ORDER (Left, Root, Right) — produces sorted order: 1, 3, 4, 5, 6, 7, 8
+• PRE-ORDER (Root, Left, Right) — useful for copying: 5, 3, 1, 4, 7, 6, 8
+• POST-ORDER (Left, Right, Root) — useful for deleting: 1, 4, 3, 6, 8, 7, 5
+
+BST ADVANTAGES:
+• Fast search: O(log n) average case (like binary search)
+• Fast insert and delete: O(log n) average
+• Data stored in sorted order
+• Efficient for range queries`
+          }
+        ]
+      },
+      "5.3": {
+        title: "Programming & Testing",
+        sections: [
+          {
+            id: "html-css",
+            title: "HTML & CSS Web Development",
+            lo: "11.5.3.1 / 11.5.3.2 / 11.5.3.3",
+            content: `HTML (HyperText Markup Language):
+The standard markup language for creating web pages. Uses tags to structure content.
+
+BASIC STRUCTURE:
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Page Title</title>
+</head>
+<body>
+    <h1>Heading</h1>
+    <p>Paragraph text</p>
+</body>
+</html>
+
+KEY TAGS:
+<h1> to <h6> — headings (h1 largest)
+<p> — paragraph
+<a href="url"> — hyperlink
+<img src="image.jpg"> — image
+<ul>/<ol> + <li> — unordered/ordered lists
+<table>, <tr>, <td> — table structure
+<div> — generic container
+<span> — inline container
+<br> — line break
+
+HTML FORMS (for data entry):
+<form action="process.php" method="POST">
+    <input type="text" name="username">
+    <input type="password" name="pass">
+    <input type="email" name="email">
+    <textarea name="message"></textarea>
+    <select name="city">
+        <option>Uralsk</option>
+        <option>Almaty</option>
+    </select>
+    <input type="submit" value="Send">
+</form>
+
+CSS (Cascading Style Sheets):
+Controls the visual presentation of HTML elements.
+
+Three ways to add CSS:
+• Inline: <p style="color: red;">
+• Internal: <style> in <head>
+• External: <link rel="stylesheet" href="style.css">
+
+CSS syntax: selector { property: value; }
+p { color: blue; font-size: 16px; }
+.class-name { background: yellow; }
+#unique-id { margin: 10px; }`
+          },
+          {
+            id: "testing-data",
+            title: "Testing: Normal, Extreme & Erroneous Data",
+            lo: "12.5.3.2 / 12.5.3.3 / 12.5.3.4",
+            content: `Testing ensures a program works correctly under all conditions. Three types of test data:
+
+NORMAL DATA:
+• Valid data that the program should handle correctly
+• Typical, expected inputs that fall within the accepted range
+• Tests that the program works under normal conditions
+• Example: if a program accepts ages 0-120, test with 25, 50, 80
+
+EXTREME (BOUNDARY) DATA:
+• Valid data at the very edges of the accepted range
+• Tests boundary conditions where errors often occur
+• Example: if range is 0-120, test with 0 and 120 (both valid but at limits)
+• Also test values just inside the boundary (1, 119)
+
+ERRONEOUS (INVALID) DATA:
+• Data that the program should REJECT
+• Data that falls outside the accepted range or is the wrong type
+• Tests that error handling works correctly
+• Example: -5, 121, "hello" (for an age field expecting 0-120)
+
+A GOOD TEST PLAN includes all three types. For a field accepting 1-100:
+• Normal: 50, 25, 75 (should be accepted)
+• Extreme: 1, 100 (should be accepted — boundary)
+• Erroneous: 0, 101, -1, "abc", empty (should be rejected)
+
+WHITE BOX TESTING: tester knows the internal code structure
+BLACK BOX TESTING: tester only knows inputs and expected outputs, not the code`
+          },
+          {
+            id: "error-types",
+            title: "Types of Programming Errors",
+            lo: "12.5.3.1 / 12.5.3.5 / 12.5.3.6",
+            content: `Three main types of errors in programming:
+
+SYNTAX ERRORS:
+• Violations of the programming language's grammar rules
+• Detected by the compiler/interpreter BEFORE the program runs
+• Program CANNOT execute until all syntax errors are fixed
+• Examples:
+  — Missing colon: if x > 5  (should be if x > 5:)
+  — Misspelled keyword: pritn("hello")
+  — Unmatched brackets: print("hello"
+  — Missing quotes: print(hello)
+
+RUNTIME ERRORS (Execution Errors):
+• Occur DURING program execution
+• Program starts running but crashes at the error point
+• Often caused by operations the system can't perform
+• Examples:
+  — Division by zero: x = 10 / 0
+  — File not found: open("nonexistent.txt")
+  — Index out of range: arr[10] when array has 5 elements
+  — Type errors: "5" + 3 (adding string to integer)
+  — Stack overflow: infinite recursion
+
+LOGIC ERRORS:
+• Program runs without crashing but produces WRONG results
+• Hardest to find — no error messages!
+• The code does what you wrote, not what you meant
+• Must be found through testing and trace tables
+• Examples:
+  — Using + instead of - in a calculation
+  — Wrong condition: if x > 5 instead of if x >= 5
+  — Loop runs one too many/few times (off-by-one error)
+  — Using the wrong variable
+
+DEBUGGING TECHNIQUES:
+• Print statements to check variable values
+• Trace tables to follow execution step by step
+• Breakpoints and stepping through code in a debugger
+• Code review by another person`
+          },
+          {
+            id: "good-style",
+            title: "Good Programming Style",
+            lo: "11.5.3.12",
+            content: `Good programming practice makes code readable, maintainable, and less error-prone.
+
+MEANINGFUL VARIABLE NAMES:
+BAD: a = 15, x = "John"
+GOOD: student_age = 15, student_name = "John"
+
+COMMENTS:
+• Explain WHY, not WHAT
+• BAD: x = x + 1  # add 1 to x
+• GOOD: x = x + 1  # move to next student in the list
+• Use comments for complex logic, function descriptions, and section headers
+
+INDENTATION:
+• Consistent indentation shows code structure
+• Usually 4 spaces or 1 tab per level
+• Critical in Python (required by the language)
+• Shows which code belongs inside loops, conditions, functions
+
+MODULAR CODE:
+• Break large programs into smaller functions/procedures
+• Each function does ONE thing well
+• Makes code reusable and easier to test
+• Use parameters instead of global variables where possible
+
+CONSISTENT NAMING CONVENTIONS:
+• snake_case: student_name (Python convention)
+• camelCase: studentName (Java/JavaScript)
+• Pick one style and stick with it
+
+WHITE SPACE:
+• Blank lines between logical sections
+• Spaces around operators: x = 5 + 3 not x=5+3
+
+CONSTANTS:
+• Use named constants instead of "magic numbers"
+• BAD: if score > 50:
+• GOOD: PASS_MARK = 50; if score > PASS_MARK:`
+          }
+        ]
+      },
+      "5.4": {
+        title: "Mobile Applications",
+        sections: [
+          {
+            id: "mobile-dev",
+            title: "Mobile Application Development",
+            lo: "11.5.4.1 / 11.5.4.2 / 11.5.4.5",
+            content: `MOBILE APP DEVELOPMENT involves creating software for smartphones and tablets.
+
+TYPES OF MOBILE APPS:
+• NATIVE APPS — built for a specific platform (iOS using Swift, Android using Kotlin/Java). Best performance, full access to device hardware.
+• WEB APPS — websites optimised for mobile browsers. Cross-platform but limited hardware access.
+• HYBRID APPS — web technologies (HTML/CSS/JS) wrapped in a native container. Cross-platform with some hardware access. Examples: apps built with React Native, Flutter.
+
+APP INTERFACE COMPONENTS:
+• Buttons — trigger actions when tapped
+• Text fields — user input areas
+• Labels — display text
+• Image views — display images
+• Lists/Tables — display scrollable data
+• Navigation bars — move between screens
+• Sliders, switches, checkboxes — user controls
+
+USING SMARTPHONE CAPABILITIES:
+• Camera — taking/processing photos and video
+• GPS — location-based features, maps, navigation
+• Accelerometer/Gyroscope — detecting orientation and movement
+• Microphone — voice input, recording
+• Touch screen — gestures (swipe, pinch, tap)
+• Bluetooth — connecting to other devices
+• NFC — contactless payments, data transfer
+• Push notifications — alerts even when app is closed
+
+APP DESIGN PRINCIPLES:
+• User-centred design — consider the target audience
+• Responsive layout — adapt to different screen sizes
+• Intuitive navigation — easy to find features
+• Minimal input — use device capabilities instead of typing
+• Offline functionality — work without internet where possible
+• Performance — fast loading, smooth animations
+• Accessibility — support for screen readers, adjustable text size`
+          }
+        ]
+      }
+    }
+  },
+  "6": {
+    title: "Communication & Networks",
+    icon: "🌐",
+    subs: {
+      "6.1": {
+        title: "Computer Networks",
+        sections: [
+          {
+            id: "lan-wan",
+            title: "LAN vs WAN",
+            lo: "11.6.1.1",
+            content: `A COMPUTER NETWORK is a number of computers linked together to share resources (hardware, software, data).
+
+ADVANTAGES OF NETWORKS:
+• Share devices like printers (saves money)
+• Files easily shared between users
+• Security — users can't see other users' files
+• Centralised backup when data stored on server
+• Centralised software management
+
+DISADVANTAGES OF NETWORKS:
+• Network equipment is costly (cables, servers, switches)
+• Need a system administrator to manage it
+• If server goes down, files become inaccessible
+• Viruses can spread to other computers on the network
+• Security risks — need firewalls, antivirus
+
+LAN (Local Area Network):
+• Devices connected within the SAME building or small area
+• Example: school network, office network
+• Usually owned and managed by one organisation
+• High speed, low cost per device
+• Uses ethernet cables, Wi-Fi, switches
+
+WAN (Wide Area Network):
+• Devices connected over a LARGE geographical area
+• Example: the Internet, a bank's ATM network across the country
+• Often uses leased telephone lines, satellite links, fibre optic cables
+• Slower than LAN (long distances)
+• More expensive to set up and maintain
+• May be owned by multiple organisations
+
+LANs are often connected to WANs — for example, a school LAN connects to the Internet (a WAN).`
+          },
+          {
+            id: "topologies",
+            title: "Network Topologies: Star, Bus, Ring, Mesh",
+            lo: "11.6.1.2",
+            content: `NETWORK TOPOLOGY = the physical or logical arrangement of devices in a network.
+
+STAR TOPOLOGY:
+Each device connects individually to a central switch/hub.
+(+) Reliable — one cable failure doesn't affect others
+(+) Easy to troubleshoot — failures are localised
+(+) Adding devices doesn't slow the network (until server capacity reached)
+(+) Easy to upgrade or expand
+(-) Uses more cable than other designs
+(-) Needs additional hardware (switch/hub) — costs more
+(-) If the central switch fails, the whole network collapses
+
+BUS TOPOLOGY:
+All devices connect to a single backbone cable via T-pieces. Terminators at each end.
+(+) Simple and cheapest to install
+(+) Less cable than star topology
+(+) Good for temporary or small networks
+(+) Easy to add/remove devices
+(-) If the backbone cable fails, entire network crashes
+(-) Performance drops as more devices are added
+(-) Limited cable length
+(-) Data must "queue" when the bus is busy
+
+RING TOPOLOGY:
+Each device connects to exactly two neighbours, forming a circle. Data flows in one direction.
+(+) All data flows one direction — fewer packet collisions
+(+) No central server needed
+(+) High-speed data transfer
+(+) Adding workstations doesn't hurt performance
+(-) One faulty device/cable breaks the entire ring
+(-) All data passes through every device — can be slow
+(-) Difficult to troubleshoot
+(-) Disruption when adding/removing devices
+
+MESH TOPOLOGY:
+Every device connects to every other device directly.
+(+) Very reliable — multiple paths mean no single point of failure
+(+) Fast data transfer — direct connections
+(+) If one link fails, data reroutes automatically
+(-) Very expensive — lots of cables and ports needed
+(-) Complex to set up and manage
+(-) Impractical for large networks`
+          },
+          {
+            id: "network-hardware",
+            title: "Network Hardware & Devices",
+            lo: "11.6.1.3",
+            content: `KEY NETWORK DEVICES:
+
+SWITCH:
+• Connects devices within a LAN
+• Learns which device is connected to which port (MAC address table)
+• Sends data only to the intended recipient — more efficient than a hub
+• Operates at the data link layer
+
+HUB:
+• Simpler, older version of a switch
+• Broadcasts data to ALL connected devices, not just the recipient
+• Creates more network traffic and collisions
+• Largely replaced by switches
+
+ROUTER:
+• Connects different networks together (e.g. LAN to WAN/Internet)
+• Directs data packets between networks using IP addresses
+• Chooses the best path for data
+• Often includes firewall and NAT (Network Address Translation)
+• Your home router connects your LAN to the Internet
+
+MODEM:
+• MOdulator-DEModulator
+• Converts digital data to analogue signals for transmission over telephone/cable lines (and back)
+• Needed to connect to the Internet via telephone or cable service
+
+WIRELESS ACCESS POINT (WAP):
+• Allows wireless devices to connect to a wired network
+• Broadcasts a Wi-Fi signal
+• Connected to the network via ethernet cable
+
+NETWORK INTERFACE CARD (NIC):
+• Hardware inside a device that enables network connection
+• Each NIC has a unique MAC address
+• Can be wired (ethernet) or wireless (Wi-Fi)
+
+TRANSMISSION MEDIA:
+• Copper cables (Cat5e, Cat6) — cheap, common, limited distance
+• Fibre optic cables — very fast, long distance, expensive
+• Wireless (Wi-Fi) — convenient, limited range, security concerns`
+          },
+          {
+            id: "client-server-p2p",
+            title: "Client-Server vs Peer-to-Peer",
+            lo: "11.6.1.4",
+            content: `CLIENT-SERVER NETWORK:
+• Central SERVER provides services (files, email, web pages, databases)
+• CLIENTS make requests to the server
+• Server manages security, user accounts, file access, backups
+
+ADVANTAGES:
+• Centralised security and administration
+• Easy backup (all data on server)
+• Scalable — add more clients without restructuring
+• More secure — access controlled centrally
+
+DISADVANTAGES:
+• Server is a single point of failure — if it goes down, network services stop
+• Expensive to set up (powerful server hardware needed)
+• Requires trained administrator
+• Can become slow if too many clients overload the server
+
+PEER-TO-PEER (P2P) NETWORK:
+• No central server — all computers are EQUAL
+• Each device can share resources directly with others
+• Each device is both client and server
+
+ADVANTAGES:
+• Cheaper — no dedicated server needed
+• Easy to set up
+• No single point of failure
+• Each computer manages itself
+
+DISADVANTAGES:
+• Harder to manage security (no centralised control)
+• Each user responsible for their own backups
+• Slower as network grows
+• Harder to find and access shared files
+• Not scalable for large networks
+
+WHEN TO USE:
+• Client-server: businesses, schools, larger networks (10+ computers)
+• P2P: home networks, small offices, file sharing between a few devices`
+          }
+        ]
+      },
+      "6.2": {
+        title: "Internet Operations",
+        sections: [
+          {
+            id: "internet-basics",
+            title: "How the Internet Works",
+            lo: "11.6.2.1 / 11.6.2.2",
+            content: `THE INTERNET is a global network of interconnected computer networks. It's a WAN that connects millions of private, public, academic, and business networks.
+
+The WORLD WIDE WEB (WWW) is a service that runs ON the Internet — a collection of web pages accessed through browsers. The Internet and the WWW are NOT the same thing.
+
+HOW DATA TRAVELS:
+1. Data is broken into small PACKETS
+2. Each packet has a header containing: source IP, destination IP, packet number, total packets
+3. Packets travel independently through the network, potentially via different routes
+4. ROUTERS direct packets along the best path
+5. At the destination, packets are reassembled in the correct order
+6. Missing or corrupted packets are re-requested
+
+PACKET SWITCHING:
+• Data split into packets that travel independently
+• Each packet can take a different route
+• More efficient use of network — no dedicated connection needed
+• More robust — if one route fails, packets use another
+• Packets reassembled at destination
+
+IP ADDRESS:
+• A unique numerical label for every device on a network
+• IPv4: four numbers 0-255, separated by dots (e.g. 192.168.1.1)
+• IPv6: eight groups of hexadecimal, separated by colons (e.g. 2001:0db8:85a3::8a2e:0370:7334)
+• IPv6 introduced because IPv4 addresses ran out (only ~4.3 billion)
+
+DOMAIN NAME:
+• Human-readable address (e.g. www.google.com)
+• DNS (Domain Name System) translates domain names to IP addresses
+• DNS is like a phone book for the Internet`
+          },
+          {
+            id: "web-tech",
+            title: "Web Technologies & DNS",
+            lo: "12.6.2.1 / 12.6.2.2",
+            content: `DNS (Domain Name System):
+• Translates human-readable domain names (www.google.com) into IP addresses (142.250.74.14)
+• Hierarchical system of servers
+• When you type a URL:
+  1. Browser checks local cache
+  2. If not found, asks the ISP's DNS server
+  3. If not found, queries root DNS servers → TLD servers → authoritative servers
+  4. IP address returned and cached for future use
+
+URL STRUCTURE:
+https://www.example.com/page?id=5
+Protocol  Subdomain  Domain  Path  Query
+
+WEB HOSTING:
+• A web server stores website files and serves them to browsers
+• Shared hosting: multiple websites on one server (cheaper)
+• Dedicated hosting: entire server for one website (more expensive, better performance)
+• Cloud hosting: distributed across multiple servers (scalable)
+
+STATIC vs DYNAMIC WEB PAGES:
+• Static: fixed content, same for every visitor (plain HTML/CSS)
+• Dynamic: content changes based on user interaction, database queries, or time (uses server-side scripting like PHP, Python)
+
+COOKIES:
+• Small text files stored by a website on the user's browser
+• Used for: remembering login sessions, tracking preferences, shopping carts
+• Session cookies: deleted when browser closes
+• Persistent cookies: remain for a set time period
+• Privacy concerns — can track browsing behaviour across sites`
+          }
+        ]
+      },
+      "6.3": {
+        title: "Protocols",
+        sections: [
+          {
+            id: "protocols",
+            title: "Network Protocols",
+            lo: "11.6.3.1 / 12.6.3.1",
+            content: `A PROTOCOL is a set of rules that governs how data is transmitted and received across a network. Devices must use the same protocol to communicate.
+
+KEY PROTOCOLS:
+
+TCP/IP (Transmission Control Protocol / Internet Protocol):
+• The fundamental protocol suite of the Internet
+• TCP: breaks data into packets, ensures reliable delivery, reassembles at destination, requests retransmission of lost packets
+• IP: handles addressing and routing — each packet sent to the correct IP address
+• Connection-oriented — establishes a connection before sending data
+
+HTTP (HyperText Transfer Protocol):
+• Used for transferring web pages
+• Client (browser) sends request → server sends response
+• Stateless — each request is independent
+
+HTTPS (HTTP Secure):
+• HTTP with encryption (SSL/TLS)
+• Data encrypted between browser and server
+• Used for banking, shopping, login pages
+• Shown by padlock icon in browser and "https://" in URL
+
+FTP (File Transfer Protocol):
+• Used for transferring files between computers
+• Requires authentication (username/password)
+• Supports upload and download
+• Not encrypted by default (SFTP is the secure version)
+
+SMTP (Simple Mail Transfer Protocol):
+• Used for SENDING emails from client to server and between servers
+• Works with POP3/IMAP for receiving emails
+
+POP3 (Post Office Protocol v3):
+• Used for RECEIVING/downloading emails
+• Downloads emails from server to device
+• Usually deletes emails from server after download
+• Emails only accessible on the device that downloaded them
+
+IMAP (Internet Message Access Protocol):
+• Used for RECEIVING emails
+• Keeps emails on the server — syncs across all devices
+• Better for accessing email from multiple devices
+• Uses more server storage than POP3`
+          },
+          {
+            id: "tcp-ip-layers",
+            title: "TCP/IP Model & Layers",
+            lo: "12.6.3.2 / 12.6.3.3",
+            content: `The TCP/IP MODEL organises network communication into four layers. Each layer has a specific role:
+
+4. APPLICATION LAYER (top):
+• Where the user interacts — web browsers, email clients, file transfer programs
+• Protocols: HTTP, HTTPS, FTP, SMTP, POP3, IMAP, DNS
+• Prepares data for transmission
+
+3. TRANSPORT LAYER:
+• Ensures reliable data transfer between source and destination
+• Breaks data into segments, adds port numbers
+• TCP: reliable, connection-oriented, guarantees delivery
+• UDP (User Datagram Protocol): faster but unreliable, no guaranteed delivery (used for streaming, gaming)
+• Handles error checking, flow control, retransmission
+
+2. INTERNET LAYER:
+• Handles addressing and routing across networks
+• Adds source and destination IP addresses to packets
+• Routers operate at this layer
+• Protocol: IP (Internet Protocol)
+• Determines the best path for packets
+
+1. NETWORK ACCESS LAYER (bottom):
+• Handles the physical transmission of data
+• Converts data into electrical/optical/radio signals
+• Deals with MAC addresses, cables, Wi-Fi, switches
+• Protocols: Ethernet, Wi-Fi (802.11)
+
+DATA FLOW:
+Sending: Application → Transport → Internet → Network Access → physical medium
+Receiving: physical medium → Network Access → Internet → Transport → Application
+
+Each layer adds its own header information (ENCAPSULATION) when sending, and removes it when receiving.
+
+MAC ADDRESS:
+• A unique 48-bit hardware address burned into every NIC
+• Format: XX:XX:XX:XX:XX:XX (hexadecimal)
+• Used for local network communication (within a LAN)
+• Unlike IP addresses, MAC addresses don't change`
+          },
+          {
+            id: "security-protocols",
+            title: "Network Security & Protocols",
+            lo: "12.6.3.4",
+            content: `SECURING NETWORK COMMUNICATION:
+
+SSL/TLS (Secure Sockets Layer / Transport Layer Security):
+• Encryption protocol used to secure data in transit
+• TLS is the successor to SSL (more secure)
+• Used by HTTPS — encrypts data between browser and web server
+• Creates an encrypted "tunnel" for data
+• Uses certificates to verify server identity
+• Process: Client Hello → Server Hello + Certificate → Key Exchange → Encrypted Communication
+
+VPN (Virtual Private Network):
+• Creates a secure, encrypted connection over a public network (Internet)
+• Appears as if you're on a private network
+• Hides your IP address and encrypts all traffic
+• Used for: remote work (accessing company network from home), privacy, bypassing geo-restrictions
+
+SSH (Secure Shell):
+• Protocol for secure remote access to a computer
+• Encrypted alternative to Telnet
+• Used by system administrators to manage servers remotely
+
+NETWORK THREATS:
+• Man-in-the-Middle (MITM) — attacker intercepts communication between two parties
+• Denial of Service (DoS/DDoS) — overwhelming a server with requests to make it unavailable
+• Packet sniffing — intercepting and reading network packets
+• Phishing — fake emails/websites to steal credentials
+• SQL injection — malicious SQL code in web forms to access databases
+
+PREVENTION:
+• Use HTTPS (encrypted connections)
+• Firewalls to filter traffic
+• Strong authentication (passwords + 2FA)
+• Regular software updates
+• Employee security training
+• Intrusion Detection Systems (IDS)`
+          }
+        ]
+      }
+    }
+  }
+};
+
+const QUIZZES = {
+  "4.1": [
+    { q: "What uniquely identifies each record in a table?", options: ["Foreign key","Primary key","Index","Attribute"], answer: 1, explain: "A primary key is the unique identifier for each record. It must be unique and cannot be NULL." },
+    { q: "A composite key is:", options: ["A key made of two or more fields","A key shared between databases","An auto-generated ID","A type of foreign key"], answer: 0, explain: "A composite key uses two or more fields together to uniquely identify a record." },
+    { q: "What does 1NF require?", options: ["No transitive dependencies","All data must be atomic","Foreign keys in every table","At least 3 tables"], answer: 1, explain: "1NF: all data atomic (single value per cell), unique column names, no duplicates, has primary key." },
+    { q: "In 3NF, non-key attributes must depend on:", options: ["Another non-key attribute","The foreign key","Only the primary key","The table name"], answer: 2, explain: "3NF eliminates transitive dependencies — every non-key attribute depends ONLY on the primary key." },
+    { q: "A foreign key:", options: ["Must be unique in its own table","References the primary key of another table","Cannot contain NULL","Is always auto-incremented"], answer: 1, explain: "A foreign key links two tables by referencing the primary key of another table." },
+    { q: "In an ERD, a diamond represents:", options: ["An entity","An attribute","A relationship","A primary key"], answer: 2, explain: "Diamond = relationship. Rectangle = entity. Oval = attribute." },
+  ],
+  "4.2": [
+    { q: "DDL stands for:", options: ["Data Design Language","Data Definition Language","Database Dynamic Language","Direct Data Link"], answer: 1, explain: "DDL = Data Definition Language (CREATE, ALTER, DROP)." },
+    { q: "Which SQL command adds a new record to a table?", options: ["UPDATE","SELECT","INSERT INTO","ADD RECORD"], answer: 2, explain: "INSERT INTO table (columns) VALUES (values) adds new records." },
+    { q: "What does SELECT * FROM students WHERE grade > 80 do?", options: ["Deletes students with grade > 80","Shows all columns for students with grade above 80","Creates a new table","Updates grades to 80"], answer: 1, explain: "SELECT * gets all columns; WHERE filters rows where grade exceeds 80." },
+    { q: "Which SQL command changes existing data?", options: ["ALTER","INSERT","UPDATE","MODIFY"], answer: 2, explain: "UPDATE table SET column = value WHERE condition modifies existing records." },
+    { q: "What happens if you run DELETE FROM users without WHERE?", options: ["Nothing","Deletes the table structure","Deletes ALL records in the table","Shows an error"], answer: 2, explain: "DELETE without WHERE removes every single record from the table. Always use WHERE!" },
+  ],
+  "4.3": [
+    { q: "An expert system's knowledge base contains:", options: ["Only user queries","Facts and IF-THEN rules","Machine code","HTML pages"], answer: 1, explain: "The knowledge base stores domain facts and rules that the inference engine applies." },
+    { q: "VR creates a fully immersive digital environment. AR:", options: ["Does the same thing","Overlays digital content onto the real world","Only works on desktop","Replaces hearing, not vision"], answer: 1, explain: "AR adds digital elements to your view of the real world. VR replaces reality entirely." },
+    { q: "Which is NOT an AI application?", options: ["Medical diagnosis","Self-driving cars","Manual data entry","Voice assistants"], answer: 2, explain: "Manual data entry is a human task with no AI involvement." },
+  ],
+  "5.1": [
+    { q: "Which generation of language uses mnemonics like ADD and MOV?", options: ["1GL","2GL","3GL","4GL"], answer: 1, explain: "2GL = Assembly language, which uses mnemonics instead of binary." },
+    { q: "A compiler translates:", options: ["One line at a time","The entire program at once","Only comments","Only variable declarations"], answer: 1, explain: "A compiler translates the whole program before execution, producing an executable file." },
+    { q: "An interpreter is slower because:", options: ["It uses more RAM","It translates every line each time the program runs","It can only handle small files","It requires two passes"], answer: 1, explain: "The interpreter re-translates every line from source on each run, unlike a compiled executable." },
+    { q: "SQL is an example of a _____ language.", options: ["Imperative","Declarative","Assembly","Machine"], answer: 1, explain: "SQL is declarative — you describe WHAT you want (SELECT...), not HOW to get it." },
+    { q: "Lexical analysis produces:", options: ["Machine code","A parse tree","A stream of tokens","An executable"], answer: 2, explain: "Lexical analysis groups characters into tokens (keywords, identifiers, operators)." },
+    { q: "What is a trace table used for?", options: ["Storing database records","Tracking variable values step by step","Drawing flowcharts","Network monitoring"], answer: 1, explain: "Trace tables follow variable values at each step to test algorithms and find logic errors." },
+  ],
+  "5.2": [
+    { q: "In a 1D array, the index of the first element is usually:", options: ["1","0","-1","Depends on the value"], answer: 1, explain: "Most languages (Python, Java, C) start array indexing at 0." },
+    { q: "Bubble sort's worst-case time complexity is:", options: ["O(n)","O(log n)","O(n²)","O(n log n)"], answer: 2, explain: "Bubble sort compares all pairs in nested loops: O(n²)." },
+    { q: "Binary search requires the data to be:", options: ["In a linked list","Sorted","In a 2D array","Encrypted"], answer: 1, explain: "Binary search only works on sorted data — it relies on comparing the middle element." },
+    { q: "A stack uses which principle?", options: ["FIFO","LIFO","Random access","Sorted order"], answer: 1, explain: "Stack = Last In, First Out. Like a stack of plates." },
+    { q: "In a BST, the left child is:", options: ["Greater than parent","Equal to parent","Less than parent","Random"], answer: 2, explain: "BST rule: left child < parent < right child." },
+    { q: "O(log n) is the time complexity of:", options: ["Bubble sort","Linear search","Binary search","Insertion sort"], answer: 2, explain: "Binary search halves the search space each step → O(log n)." },
+  ],
+  "5.3": [
+    { q: "Which data type should be tested: age field accepting 1-100. Value: 0", options: ["Normal","Extreme","Erroneous","Not tested"], answer: 2, explain: "0 is outside the valid range (1-100), so it's erroneous/invalid data." },
+    { q: "A syntax error is:", options: ["Wrong result but no crash","Crash during execution","Violation of language grammar rules","A network error"], answer: 2, explain: "Syntax errors break the language's grammar rules and are caught before the program runs." },
+    { q: "A logic error:", options: ["Crashes the program","Prevents compilation","Produces wrong results without crashing","Is the same as a syntax error"], answer: 2, explain: "Logic errors produce incorrect output but the program runs fine — hardest to find." },
+    { q: "Which HTML tag creates a hyperlink?", options: ["<link>","<a>","<href>","<url>"], answer: 1, explain: "<a href='url'>text</a> creates a clickable hyperlink." },
+  ],
+  "5.4": [
+    { q: "A native mobile app is:", options: ["A web page on mobile","Built for a specific platform (iOS/Android)","Always free","Written in HTML only"], answer: 1, explain: "Native apps are built specifically for one platform using platform-specific languages." },
+    { q: "Which smartphone feature enables location-based services?", options: ["Bluetooth","NFC","GPS","Accelerometer"], answer: 2, explain: "GPS (Global Positioning System) provides location data for maps and navigation." },
+  ],
+  "6.1": [
+    { q: "A LAN covers:", options: ["A country","A single building or small area","The entire Internet","Multiple continents"], answer: 1, explain: "LAN = Local Area Network, typically within one building or campus." },
+    { q: "In star topology, if the central switch fails:", options: ["Only one device is affected","Nothing happens","The entire network goes down","Speed increases"], answer: 2, explain: "The central switch is the single point of failure in a star topology." },
+    { q: "Which topology uses a single backbone cable?", options: ["Star","Ring","Bus","Mesh"], answer: 2, explain: "Bus topology connects all devices to one central backbone cable." },
+    { q: "A router's main function is to:", options: ["Connect devices in a LAN","Direct packets between different networks","Convert digital to analogue","Store web pages"], answer: 1, explain: "Routers connect different networks and direct packets using IP addresses." },
+    { q: "In a peer-to-peer network:", options: ["There's a central server","All computers are equal","Only one computer shares files","Security is centrally managed"], answer: 1, explain: "P2P: no central server, all devices are equal and can share resources with each other." },
+  ],
+  "6.2": [
+    { q: "DNS translates:", options: ["Binary to decimal","Domain names to IP addresses","Emails to web pages","Packets to frames"], answer: 1, explain: "DNS converts human-readable names (google.com) to IP addresses (142.250.74.14)." },
+    { q: "Packet switching means:", options: ["Data sent as one continuous stream","Data split into packets that may travel different routes","Only one packet sent at a time","Data only travels within a LAN"], answer: 1, explain: "Packets travel independently, possibly via different routes, and are reassembled at the destination." },
+  ],
+  "6.3": [
+    { q: "HTTPS is different from HTTP because:", options: ["It's faster","It uses encryption (SSL/TLS)","It only works on mobile","It doesn't use IP addresses"], answer: 1, explain: "HTTPS = HTTP + SSL/TLS encryption. Data is encrypted between browser and server." },
+    { q: "SMTP is used for:", options: ["Receiving emails","Sending emails","Browsing websites","File transfer"], answer: 1, explain: "SMTP = Simple Mail Transfer Protocol — handles sending/forwarding emails." },
+    { q: "POP3 vs IMAP: IMAP keeps emails on:", options: ["The local device only","The server (synced across devices)","A USB drive","The router"], answer: 1, explain: "IMAP keeps emails on the server so you can access them from multiple devices." },
+    { q: "Which layer of TCP/IP handles routing with IP addresses?", options: ["Application","Transport","Internet","Network Access"], answer: 2, explain: "The Internet layer adds IP addresses and handles routing between networks." },
+    { q: "A VPN:", options: ["Speeds up your internet","Creates an encrypted connection over a public network","Replaces your router","Only works on LAN"], answer: 1, explain: "VPN creates a secure encrypted tunnel over the public Internet." },
+  ]
+};
+
+const SearchHighlight = ({ text, query }) => {
+  if (!query || query.length < 2) return text;
+  const parts = text.split(new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi'));
+  return parts.map((part, i) =>
+    part.toLowerCase() === query.toLowerCase()
+      ? <mark key={i} style={{background:'#fbbf24',color:'#1a1a2e',padding:'0 2px',borderRadius:3}}>{part}</mark>
+      : part
+  );
+};
+
+function CSStudy() {
+  const [activeStrand, setActiveStrand] = useState("4");
+  const [activeSub, setActiveSub] = useState("4.1");
+  const [expandedSection, setExpandedSection] = useState(null);
+  const [search, setSearch] = useState("");
+  const [searchResults, setSearchResults] = useState([]);
+  const [showSearch, setShowSearch] = useState(false);
+  const [progress, setProgress] = useState({});
+  const [showNav, setShowNav] = useState(false);
+  const [mode, setMode] = useState("study");
+  const [quizState, setQuizState] = useState({ idx: 0, selected: null, score: 0, finished: false, answers: [] });
+  const contentRef = useRef(null);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("cs-progress-456");
+      if (saved) setProgress(JSON.parse(saved));
+    } catch(e) {}
+  }, []);
+
+  const saveProgress = (id) => {
+    const next = { ...progress, [id]: !progress[id] };
+    setProgress(next);
+    try { localStorage.setItem("cs-progress-456", JSON.stringify(next)); } catch(e) {}
+  };
+
+  useEffect(() => {
+    setMode("study");
+    setQuizState({ idx: 0, selected: null, score: 0, finished: false, answers: [] });
+  }, [activeSub]);
+
+  useEffect(() => {
+    if (search.length < 2) { setSearchResults([]); return; }
+    const results = [];
+    const q = search.toLowerCase();
+    Object.entries(CONTENT).forEach(([sk, strand]) => {
+      Object.entries(strand.subs).forEach(([subk, sub]) => {
+        sub.sections.forEach(sec => {
+          if (sec.title.toLowerCase().includes(q) || sec.content.toLowerCase().includes(q)) {
+            results.push({ strand: sk, sub: subk, section: sec, strandTitle: strand.title, subTitle: sub.title });
+          }
+        });
+      });
+    });
+    setSearchResults(results);
+  }, [search]);
+
+  const strand = CONTENT[activeStrand];
+  const sub = strand.subs[activeSub];
+
+  const totalSections = Object.values(CONTENT).reduce((a, s) =>
+    a + Object.values(s.subs).reduce((b, sub) => b + sub.sections.length, 0), 0);
+  const completedSections = Object.values(progress).filter(Boolean).length;
+  const pct = Math.round((completedSections / totalSections) * 100);
+
+  const goToResult = (r) => {
+    setActiveStrand(r.strand);
+    setActiveSub(r.sub);
+    setExpandedSection(r.section.id);
+    setShowSearch(false);
+    setSearch("");
+    setTimeout(() => {
+      const el = document.getElementById(r.section.id);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 100);
+  };
+
+  return (
+    <div style={{minHeight:'100vh',background:'linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 50%, #16213e 100%)',fontFamily:"'Segoe UI', system-ui, -apple-system, sans-serif"}}>
+      {/* Header */}
+      <div style={{background:'linear-gradient(90deg, #e67e22 0%, #d35400 100%)',borderBottom:'3px solid rgba(255,255,255,0.1)'}} className="sticky top-0 z-50">
+        <div className="max-w-6xl mx-auto px-4 py-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <button onClick={() => setShowNav(!showNav)} className="lg:hidden text-white text-xl p-1">☰</button>
+              <div>
+                <h1 className="text-white font-bold text-lg leading-tight">NIS CS Revision</h1>
+                <p style={{color:'#fcd5b0'}} className="text-xs">Strands 4-6 • bzfar.org</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <button onClick={() => setShowSearch(!showSearch)} className="text-white rounded-lg px-3 py-1.5 text-sm hover:opacity-80 transition" style={{background:'rgba(255,255,255,0.2)'}}>🔍 Search</button>
+              <div className="hidden sm:flex items-center gap-2 rounded-lg px-3 py-1.5" style={{background:'rgba(255,255,255,0.1)'}}>
+                <div className="w-20 h-2 rounded-full overflow-hidden" style={{background:'rgba(255,255,255,0.2)'}}>
+                  <div className="h-full rounded-full transition-all duration-500" style={{width:`${pct}%`,background:'linear-gradient(90deg, #4ade80, #22d3ee)'}}/>
+                </div>
+                <span className="text-white text-xs font-medium">{pct}%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        {showSearch && (
+          <div className="absolute top-full left-0 right-0 p-4 shadow-2xl max-h-96 overflow-y-auto" style={{background:'rgba(15,15,26,0.98)',borderTop:'1px solid rgba(230,126,34,0.3)'}}>
+            <input autoFocus type="text" placeholder="Search any topic..." value={search} onChange={e => setSearch(e.target.value)}
+              className="w-full rounded-lg px-4 py-2.5 text-sm text-white outline-none" style={{background:'rgba(255,255,255,0.1)',border:'1px solid rgba(230,126,34,0.3)'}} />
+            {searchResults.length > 0 && <div className="mt-3 space-y-2">
+              {searchResults.slice(0,8).map((r,i) => (
+                <button key={i} onClick={() => goToResult(r)} className="w-full text-left rounded-lg p-3 hover:opacity-80 transition" style={{background:'rgba(255,255,255,0.05)'}}>
+                  <p className="text-white text-sm font-medium">{r.section.title}</p>
+                  <p style={{color:'#e67e22'}} className="text-xs mt-0.5">{r.strandTitle} → {r.subTitle}</p>
+                </button>
+              ))}
+            </div>}
+            {search.length >= 2 && searchResults.length === 0 && <p className="text-gray-400 text-sm mt-3 text-center">No results found</p>}
+          </div>
+        )}
+      </div>
+
+      <div className="max-w-6xl mx-auto flex">
+        {/* Sidebar */}
+        <div className={`${showNav ? 'block' : 'hidden'} lg:block fixed lg:sticky top-16 left-0 z-40 lg:z-auto w-72 h-[calc(100vh-4rem)] overflow-y-auto border-r lg:border-0 p-4 lg:pt-6 shrink-0`}
+          style={{background:'rgba(15,15,26,0.95)',borderColor:'rgba(230,126,34,0.2)'}}>
+          {Object.entries(CONTENT).map(([sk, s]) => (
+            <div key={sk} className="mb-4">
+              <button onClick={() => { setActiveStrand(sk); setActiveSub(Object.keys(s.subs)[0]); setShowNav(false); }}
+                className="w-full text-left px-3 py-2.5 rounded-xl text-sm font-bold transition-all"
+                style={activeStrand === sk ? {background:'linear-gradient(90deg, rgba(230,126,34,0.3), rgba(211,84,0,0.2))',color:'white',border:'1px solid rgba(230,126,34,0.3)'} : {color:'#9ca3af'}}>
+                <span className="mr-2">{s.icon}</span>{sk}. {s.title}
+              </button>
+              {activeStrand === sk && <div className="ml-4 mt-1 space-y-0.5">
+                {Object.entries(s.subs).map(([subk, sub]) => {
+                  const subComplete = sub.sections.every(sec => progress[sec.id]);
+                  return (
+                    <button key={subk} onClick={() => { setActiveSub(subk); setShowNav(false); }}
+                      className="w-full text-left px-3 py-2 rounded-lg text-xs transition-all flex items-center gap-2"
+                      style={activeSub === subk ? {background:'rgba(230,126,34,0.2)',color:'#fcd5b0',fontWeight:600} : {color:'#6b7280'}}>
+                      <span className="w-4 h-4 rounded-full flex items-center justify-center text-[10px] shrink-0"
+                        style={subComplete ? {background:'#22c55e',color:'white'} : {background:'rgba(255,255,255,0.1)',color:'#6b7280'}}>
+                        {subComplete ? '✓' : subk.split('.')[1]}
+                      </span>
+                      {sub.title}
+                    </button>
+                  );
+                })}
+              </div>}
+            </div>
+          ))}
+          <div className="mt-6 px-3 py-3 rounded-xl" style={{background:'rgba(255,255,255,0.05)',border:'1px solid rgba(255,255,255,0.1)'}}>
+            <p className="text-gray-400 text-xs">Progress</p>
+            <p className="text-white font-bold text-lg">{completedSections}/{totalSections} topics</p>
+            <div className="w-full h-2 rounded-full mt-1.5 overflow-hidden" style={{background:'rgba(255,255,255,0.1)'}}>
+              <div className="h-full rounded-full transition-all duration-500" style={{width:`${pct}%`,background:'linear-gradient(90deg, #4ade80, #22d3ee)'}}/>
+            </div>
+          </div>
+        </div>
+
+        {/* Main Content */}
+        <div className="flex-1 min-w-0 px-4 lg:px-8 py-6" ref={contentRef}>
+          {/* Strand tabs */}
+          <div className="flex gap-2 mb-4 overflow-x-auto pb-1">
+            {Object.entries(CONTENT).map(([sk, s]) => {
+              const subCount = Object.values(s.subs).reduce((a, sub) => a + sub.sections.length, 0);
+              const subDone = Object.values(s.subs).reduce((a, sub) => a + sub.sections.filter(sec => progress[sec.id]).length, 0);
+              return (
+                <button key={sk} onClick={() => { setActiveStrand(sk); setActiveSub(Object.keys(s.subs)[0]); setExpandedSection(null); }}
+                  className="px-4 py-3 rounded-2xl text-sm font-bold whitespace-nowrap transition-all flex-1 min-w-0"
+                  style={activeStrand === sk ? {background:'linear-gradient(135deg, rgba(230,126,34,0.3), rgba(211,84,0,0.2))',color:'white',border:'1px solid rgba(230,126,34,0.4)',boxShadow:'0 4px 12px rgba(230,126,34,0.15)'} : {background:'rgba(255,255,255,0.03)',color:'#6b7280',border:'1px solid rgba(255,255,255,0.06)'}}>
+                  <span className="block text-lg mb-0.5">{s.icon}</span>
+                  <span className="block text-xs leading-tight">{sk}. {s.title}</span>
+                  <span className="block text-[10px] mt-1" style={{color: activeStrand === sk ? '#fcd5b0' : '#4b5563'}}>{subDone}/{subCount} done</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Sub-strand tabs */}
+          <div className="flex gap-2 mb-6 overflow-x-auto pb-2">
+            {Object.entries(strand.subs).map(([subk, s]) => (
+              <button key={subk} onClick={() => setActiveSub(subk)}
+                className="px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all"
+                style={activeSub === subk ? {background:'#e67e22',color:'white',boxShadow:'0 4px 12px rgba(230,126,34,0.3)'} : {background:'rgba(255,255,255,0.05)',color:'#9ca3af'}}>
+                {subk} {s.title}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex items-center justify-between mb-1">
+            <h2 className="text-white text-2xl font-bold">{activeSub} {sub.title}</h2>
+            {QUIZZES[activeSub] && (
+              <div className="flex rounded-xl p-1" style={{background:'rgba(255,255,255,0.05)',border:'1px solid rgba(255,255,255,0.06)'}}>
+                <button onClick={() => setMode("study")} className="px-3 py-1.5 rounded-lg text-xs font-medium transition"
+                  style={mode === "study" ? {background:'#e67e22',color:'white'} : {color:'#9ca3af'}}>📖 Study</button>
+                <button onClick={() => { setMode("quiz"); setQuizState({ idx: 0, selected: null, score: 0, finished: false, answers: [] }); }}
+                  className="px-3 py-1.5 rounded-lg text-xs font-medium transition"
+                  style={mode === "quiz" ? {background:'#2563eb',color:'white'} : {color:'#9ca3af'}}>⚡ Quiz</button>
+              </div>
+            )}
+          </div>
+          <p className="text-gray-500 text-sm mb-6">
+            {mode === "study" ? `${sub.sections.length} topics • ${sub.sections.filter(s => progress[s.id]).length} completed` : QUIZZES[activeSub] ? `${QUIZZES[activeSub].length} questions` : ""}
+          </p>
+
+          {mode === "quiz" && QUIZZES[activeSub] ? (() => {
+            const qs = QUIZZES[activeSub];
+            const { idx, selected, score, finished, answers } = quizState;
+            if (finished) {
+              const pctScore = Math.round((score / qs.length) * 100);
+              return (
+                <div className="rounded-2xl p-6" style={{background:'rgba(255,255,255,0.07)',border:'1px solid rgba(37,99,235,0.3)'}}>
+                  <div className="text-center mb-6">
+                    <p className="text-5xl mb-3">{pctScore >= 80 ? "🎉" : pctScore >= 50 ? "👍" : "📚"}</p>
+                    <h3 className="text-white text-xl font-bold">{score}/{qs.length} correct ({pctScore}%)</h3>
+                    <p className="text-gray-400 text-sm mt-1">{pctScore >= 80 ? "You know this well!" : pctScore >= 50 ? "Review what you missed." : "Study more and retry!"}</p>
+                  </div>
+                  <div className="space-y-3 mb-6">
+                    {qs.map((qq, i) => {
+                      const userAns = answers[i];
+                      const correct = userAns === qq.answer;
+                      return (
+                        <div key={i} className="rounded-xl p-3" style={{background: correct ? 'rgba(34,197,94,0.1)' : 'rgba(239,68,68,0.1)', border: `1px solid ${correct ? 'rgba(34,197,94,0.3)' : 'rgba(239,68,68,0.3)'}`}}>
+                          <p className="text-white text-sm font-medium">{i+1}. {qq.q}</p>
+                          <p className="text-xs mt-1" style={{color: correct ? '#4ade80' : '#f87171'}}>{correct ? "✓ Correct" : `✗ You: "${qq.options[userAns]}" — Correct: "${qq.options[qq.answer]}"`}</p>
+                          {!correct && <p className="text-gray-400 text-xs mt-1">{qq.explain}</p>}
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <div className="flex gap-3">
+                    <button onClick={() => setQuizState({ idx: 0, selected: null, score: 0, finished: false, answers: [] })}
+                      className="flex-1 text-white rounded-xl py-2.5 text-sm font-medium transition" style={{background:'#2563eb'}}>Retry</button>
+                    <button onClick={() => setMode("study")} className="flex-1 text-white rounded-xl py-2.5 text-sm font-medium transition" style={{background:'rgba(255,255,255,0.1)'}}>Back to Study</button>
+                  </div>
+                </div>
+              );
+            }
+            const current = qs[idx];
+            return (
+              <div className="rounded-2xl p-6" style={{background:'rgba(255,255,255,0.07)',border:'1px solid rgba(37,99,235,0.3)'}}>
+                <div className="flex items-center justify-between mb-4">
+                  <span style={{color:'#60a5fa'}} className="text-xs font-medium">Question {idx+1} of {qs.length}</span>
+                  <div className="flex gap-1">{qs.map((_,i) => (<div key={i} className="w-2 h-2 rounded-full" style={{background: i < idx ? (answers[i] === qs[i].answer ? '#22c55e' : '#ef4444') : i === idx ? '#fbbf24' : 'rgba(255,255,255,0.2)'}}/>))}</div>
+                </div>
+                <h3 className="text-white text-lg font-semibold mb-5">{current.q}</h3>
+                <div className="space-y-2 mb-5">{current.options.map((opt, oi) => {
+                  let bg = 'rgba(255,255,255,0.05)', border = 'rgba(255,255,255,0.1)', color = '#d1d5db';
+                  if (selected !== null) {
+                    if (oi === current.answer) { bg = 'rgba(34,197,94,0.2)'; border = 'rgba(34,197,94,0.4)'; color = '#86efac'; }
+                    else if (oi === selected) { bg = 'rgba(239,68,68,0.2)'; border = 'rgba(239,68,68,0.4)'; color = '#fca5a5'; }
+                    else { color = '#6b7280'; }
+                  }
+                  return (
+                    <button key={oi} disabled={selected !== null}
+                      onClick={() => setQuizState(s => ({ ...s, selected: oi, score: oi === current.answer ? s.score + 1 : s.score, answers: [...s.answers, oi] }))}
+                      className="w-full text-left px-4 py-3 rounded-xl text-sm font-medium transition"
+                      style={{background: bg, border: `1px solid ${border}`, color}}>
+                      <span className="mr-2 opacity-50">{String.fromCharCode(65+oi)}.</span>{opt}
+                    </button>
+                  );
+                })}</div>
+                {selected !== null && <div className="rounded-xl p-3 mb-4 text-sm" style={{background: selected === current.answer ? 'rgba(34,197,94,0.1)' : 'rgba(239,68,68,0.1)', color: selected === current.answer ? '#86efac' : '#fca5a5'}}>
+                  {selected === current.answer ? "✓ Correct! " : "✗ Wrong. "}{current.explain}
+                </div>}
+                {selected !== null && <button onClick={() => {
+                  if (idx + 1 >= qs.length) setQuizState(s => ({ ...s, finished: true }));
+                  else setQuizState(s => ({ ...s, idx: s.idx + 1, selected: null }));
+                }} className="w-full text-white rounded-xl py-2.5 text-sm font-medium transition" style={{background:'#2563eb'}}>
+                  {idx + 1 >= qs.length ? "See Results" : "Next Question →"}
+                </button>}
+              </div>
+            );
+          })() : (
+          <>
+          <div className="space-y-3">
+            {sub.sections.map((sec) => {
+              const isOpen = expandedSection === sec.id;
+              const done = progress[sec.id];
+              return (
+                <div key={sec.id} id={sec.id} className="rounded-2xl transition-all duration-300"
+                  style={isOpen ? {background:'rgba(255,255,255,0.07)',border:'1px solid rgba(230,126,34,0.3)',boxShadow:'0 8px 24px rgba(0,0,0,0.2)'} : {background:'rgba(255,255,255,0.03)',border:'1px solid rgba(255,255,255,0.06)'}}>
+                  <button onClick={() => setExpandedSection(isOpen ? null : sec.id)} className="w-full text-left px-5 py-4 flex items-center gap-3">
+                    <span className="w-6 h-6 rounded-full flex items-center justify-center text-xs shrink-0 transition-all"
+                      style={done ? {background:'#22c55e',color:'white'} : {background:'rgba(255,255,255,0.1)',color:'#6b7280'}}>
+                      {done ? '✓' : '○'}
+                    </span>
+                    <div className="flex-1 min-w-0">
+                      <h3 className="text-white font-semibold text-sm">{sec.title}</h3>
+                      <p className="text-gray-500 text-xs mt-0.5">{sec.lo}</p>
+                    </div>
+                    <span className={`text-gray-500 text-lg transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`}>▾</span>
+                  </button>
+                  {isOpen && <div className="px-5 pb-5">
+                    <div style={{borderTop:'1px solid rgba(255,255,255,0.06)'}} className="pt-4">
+                      <pre className="text-gray-300 text-sm leading-relaxed whitespace-pre-wrap" style={{fontFamily:"'Segoe UI', system-ui, sans-serif"}}>
+                        <SearchHighlight text={sec.content} query={search}/>
+                      </pre>
+                      <div className="mt-5 flex items-center gap-3">
+                        <button onClick={() => saveProgress(sec.id)} className="px-4 py-2 rounded-xl text-sm font-medium transition-all"
+                          style={done ? {background:'rgba(34,197,94,0.2)',color:'#4ade80',border:'1px solid rgba(34,197,94,0.3)'} : {background:'rgba(230,126,34,0.2)',color:'#fcd5b0',border:'1px solid rgba(230,126,34,0.3)'}}>
+                          {done ? '✓ Completed' : 'Mark as done'}
+                        </button>
+                        <a href="https://www.bzfar.org/publ/" target="_blank" rel="noopener noreferrer" className="text-gray-500 text-xs transition" style={{}}>Source: bzfar.org →</a>
+                      </div>
+                    </div>
+                  </div>}
+                </div>
+              );
+            })}
+          </div>
+          </>
+          )}
+
+          {/* Quick nav */}
+          <div className="mt-8 flex justify-between items-center">
+            {(() => {
+              const allSubs = [];
+              Object.entries(CONTENT).forEach(([sk, s]) => { Object.entries(s.subs).forEach(([subk, sub]) => { allSubs.push({ strand: sk, sub: subk, title: sub.title, strandTitle: s.title }); }); });
+              const idx = allSubs.findIndex(s => s.strand === activeStrand && s.sub === activeSub);
+              const prev = idx > 0 ? allSubs[idx - 1] : null;
+              const next = idx < allSubs.length - 1 ? allSubs[idx + 1] : null;
+              return (<>
+                {prev ? <button onClick={() => { setActiveStrand(prev.strand); setActiveSub(prev.sub); setExpandedSection(null); window.scrollTo(0,0); }}
+                  className="text-left rounded-xl px-4 py-3 transition" style={{background:'rgba(255,255,255,0.05)',border:'1px solid rgba(255,255,255,0.06)'}}>
+                  <p className="text-gray-500 text-xs">← Previous</p><p className="text-white text-sm font-medium">{prev.sub} {prev.title}</p>
+                </button> : <div/>}
+                {next ? <button onClick={() => { setActiveStrand(next.strand); setActiveSub(next.sub); setExpandedSection(null); window.scrollTo(0,0); }}
+                  className="text-right rounded-xl px-4 py-3 transition" style={{background:'rgba(255,255,255,0.05)',border:'1px solid rgba(255,255,255,0.06)'}}>
+                  <p className="text-gray-500 text-xs">Next →</p><p className="text-white text-sm font-medium">{next.sub} {next.title}</p>
+                </button> : <div/>}
+              </>);
+            })()}
+          </div>
+        </div>
+      </div>
+      {showNav && <div className="fixed inset-0 bg-black/50 z-30 lg:hidden" onClick={() => setShowNav(false)}/>}
+    </div>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(React.createElement(CSStudy));
+</script></body></html>
